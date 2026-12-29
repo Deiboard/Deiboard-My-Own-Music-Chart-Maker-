@@ -43,6 +43,7 @@ function getPoints(rank) {
 function loadEditorData() {
 var date = document.getElementById('editor-date').value;
 if (!date) { alert('请选择日期'); return; }
+for(const n of Object.keys(draftReleases))delete draftReleases[n]
 prepareComparisonData(date); editingList = [];
 if (db.charts[date]) { editingList = JSON.parse(JSON.stringify(db.charts[date])); }
 else { var ld = getLastDate(date); if (ld) editingList = JSON.parse(JSON.stringify(db.charts[ld])); }
@@ -219,7 +220,7 @@ var idx = Math.min(Math.max(0, rv - 1), editingList.length);
 const added={title:ti.value,artist:ai.value,album:alInp?.value||''}
 if(added.album===release(added,+draftDate.slice(0,4)))added.album=db.albums[keyOf(added)]||''
 rearrange(()=>editingList.splice(idx,0,added));$('insertMatches').style.display='none';
-ri.value = ''; ti.value = ''; ai.value = ''; if (alInp) alInp.value = '';
+ri.value = ''; ti.value = ''; ai.value = ''; if (alInp) alInp.value = '';;
 ri.focus();
 }
 
@@ -455,14 +456,65 @@ function release(s,y=9999){
  }
  return n
 }
-function eligible(s,y){
- let n=release(s,y),k=keyOf(s)
- if(!n||/^single$| - single$|^TM4$|^单曲$|^单曲专辑$/i.test(n))return ''
- if(has(lib.catalogue,n))return y>=lib.catalogue[n]?(merged[n]||n):''
- if(lib.original[k]===n||has(lib.types,n)||originalNames.has(n))return ''
- const c=baseName(n)
- return has(lib.catalogue,c)&&y<lib.catalogue[c]||has(lib.types,c)&&!has(lib.catalogue,c)?'':c
+
+const originalMovie='If This Was a Movie|Taylor Swift'
+const isDay=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d
+function firstFridayAfter(day){
+ if(!isDay(day))return ''
+ const dt=new Date(day+'T00:00:00Z')
+ dt.setUTCDate(dt.getUTCDate()+((5-dt.getUTCDay()+7)%7||7))
+ return dt.toISOString().slice(0,10)
 }
+function cleanArtwork(link){
+ try{const u=new URL(link);return u.protocol==='https:'&&/^(?:[a-z0-9-]+\.)*mzstatic\.com$/i.test(u.hostname)&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}
+}
+function cleanReleaseSource(link){
+ try{const u=new URL(link);return u.protocol==='https:'&&u.hostname==='music.apple.com'&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}
+}
+function readReleases(data){
+ const result=Object.create(null)
+ if(!data||typeof data!=='object')return result
+ for(const [n,v] of Object.entries(data)){
+  if(!n.trim()||!v||!['专辑','EP','单曲','单曲专辑'].includes(v.type))continue
+  result[n]=Object.freeze({type:v.type,date:isDay(v.date)?v.date:'',art:cleanArtwork(v.art),source:cleanReleaseSource(v.source),artist:String(v.artist||'').slice(0,250)})
+ }
+ return result
+}
+function recordOf(n){
+ if(!n)return null
+ if(db.releases&&has(db.releases,n))return db.releases[n]
+ return has(lib.dates,n)?lib.dates[n]:null
+}
+function standardName(n){
+ if(!n)return ''
+ if(has(merged,n))return merged[n]
+ const plain=baseName(n)
+ return plain!==n&&recordOf(plain)?plain:n
+}
+function albumDetails(n){
+ const base=standardName(n),own=recordOf(n),main=recordOf(base)
+ if(!base||/^(?:single|单曲|单曲专辑|TM4)$| - single$/i.test(n))return null
+ if(!own?.date||['单曲','单曲专辑'].includes(own.type))return null
+ if(!main||!['专辑','EP'].includes(main.type)||!main.date)return null
+ const start=own?.date&&own.date>main.date?own.date:main.date
+ return {name:base,date:main.date,start}
+}
+function eligible(s,when){
+ const week=typeof when==='string'&&when.length===10?when:''
+ const year=week?+when.slice(0,4):+when||9999
+ const spec=albumDetails(release(s,year))
+ return spec&&(!week||week>spec.start)?spec.name:''
+}
+function releaseLine(name,xs){
+ const r=recordOf(name),single=r&&['单曲','单曲专辑'].includes(r.type)
+ if(!r?.date)return ''
+ const day=firstFridayAfter(r.date),first=xs[0]?.d
+ const link=r.source?`<a href="${escHtml(r.source)}" target="_blank" rel="noopener noreferrer" title="发行资料来源">${escHtml(r.date)} ↗</a>`:escHtml(r.date)
+ return `<div class="releaseLine"><span>发行日 ${link}</span>${single?'':`<span>最早计分 ${day}</span>${first?`<span>首次上榜 ${escHtml(first)} · #${xs[0].rank}</span>`:''}`}</div>`
+}
+
+
+const draftReleases=Object.create(null)
 function editorAlbum(s){
  const stored=db.albums[keyOf(s)]||''
  return s.album&&s.album!==stored?s.album:release(s,+$('editor-date').value.slice(0,4))
@@ -471,6 +523,9 @@ function songCover(s,y=9999){
  const k=keyOf(s)
 
  let name=s.album&&s.album!==db.albums[k]?s.album:release(s,y)
+ const custom=(current==='editor'&&s.album?draftReleases[name]:null)||recordOf(name)
+ if(custom?.art)return {url:custom.art}
+ if(!has(lib.art,name)&&standardName(name)!==name)name=standardName(name)
  if(has(lib.songArt,name))name=lib.songArt[name]
  if(has(lib.art,name))return name
  return normalMap.get(clean(name))||normalMap.get(clean(baseName(name)))||''
@@ -482,6 +537,7 @@ function pic(n,alt='',klass=''){
 function go(type,data,content,cls='textLink'){return `<button type="button" class="${cls}" data-go="${type}" data-key="${escHtml(JSON.stringify(data))}">${content}</button>`}
 function media(s,y,mini=false){return go('song',[s.title,s.artist],pic(songCover(s,y),s.title)+`<span>${escHtml(s.title)}</span>`,'media'+(mini?' mini':''))}
 function albumArt(n){
+ if(recordOf(n)?.art)return {url:recordOf(n).art}
  if(has(lib.art,n))return n
  const first=weeks().series.get(n)?.[0]?.tracks?.[0]||allSongs().find(s=>db.albums[keyOf(s)]===n)
  return first?songCover(first):''
@@ -503,9 +559,9 @@ function weeks(){
    const key=keyOf(s)
    if(!s.title||seen.has(key))continue
    seen.add(key)
-   const name=eligible(s,y)
+   const name=eligible(s,d)
    if(!name)continue
-   if(!byAlbum.has(name))byAlbum.set(name,{name,d,points:0,tracks:[],artist:owners[name]||s.artist.split(' & ')[0].trim()})
+   if(!byAlbum.has(name))byAlbum.set(name,{name,d,points:0,tracks:[],artist:owners[name]||(!has(lib.dates,name)&&recordOf(name)?.artist)||s.artist.split(' & ')[0].trim()})
    const a=byAlbum.get(name)
    a.points+=getPoints(s.rank);a.tracks.push(s)
   }
@@ -620,7 +676,7 @@ function insertFind(){
  box.innerHTML=hits.map((s,i)=>`<button type="button" data-insert="${i}">${pic(songCover(s),s.title)}<span>${escHtml(s.title)}<small>${escHtml(s.artist)}</small></span></button>`).join('')
  box.style.display=hits.length?'block':'none'
  box.onclick=e=>{let btn=e.target.closest('[data-insert]');if(!btn)return
- const s=hits[+btn.dataset.insert];$('insert-title').value=s.title;$('insert-artist').value=s.artist;$('insert-album').value=editorAlbum(s);box.style.display='none'}
+ const s=hits[+btn.dataset.insert];$('insert-title').value=s.title;$('insert-artist').value=s.artist;$('insert-album').value=editorAlbum(s);box.style.display='none';}
 }
 function wave(){
  $('banner').querySelector('.waves').innerHTML='<svg viewBox="0 0 1100 160" preserveAspectRatio="none">'+Array.from({length:34},(_,i)=>`<path d="M205 ${215-i*2} C 474 ${207-i*5},610 ${-115+i*8},875 ${58+i*3} S 1100 ${156-i*6},1200 -40" fill="none" stroke="#d4e0ff" stroke-width=".7" stroke-opacity=".32"/>`).join('')+'</svg>'
@@ -835,6 +891,7 @@ function songDetail(title,artist,segments,ds,hist,cleanData,trendStr,minRank,tot
 }
 function canonical(n){
  if(weeks().series.has(n))return n
+ if(recordOf(n))return standardName(n)
  if(has(merged,n))return merged[n]
  if(weeks().series.has(baseName(n)))return baseName(n)
  const candidate=allSongs().find(s=>db.albums[keyOf(s)]===n&&release(s)!==n)
@@ -854,10 +911,12 @@ function renderAlbumPage(raw){
  const titles=[...songs.values()].sort((a,b)=>b.points-a.points)
  const rows=xs.length?dates().filter(d=>d>=xs[0].d&&d<=xs.at(-1).d).map(d=>({...byDate.get(d),d,r:byDate.get(d)?.rank})):[]
  const artist=xs[0]?.artist||titles[0]?.artist||''
- const type=xs.length?(lib.types[name]==='EP'?'EP':'ALBUM'):escHtml(lib.types[name]||'发行档案')
- const summary=portrait(has(lib.art,name)?name:titles[0]?songCover(titles[0]):'',name,type,artistLinks(artist)+'　/　'+titles.length+' 首上榜单曲',xs.length?trendMetrics(rows):[])
- $('search-results').innerHTML=summary+(xs.length?trendPanel(rows,true):note('这项发行没有专辑周榜名次，可点下面的单曲查看走势。'))+
+ const record=recordOf(name)
+ const type=xs.length?((record?.type||lib.types[name])==='EP'?'EP':'ALBUM'):escHtml(record?.type||lib.types[name]||'发行档案')
+ const summary=portrait(albumArt(name)||(titles[0]?songCover(titles[0]):''),name,type,artistLinks(artist)+'　/　'+titles.length+' 首上榜单曲',xs.length?trendMetrics(rows):[],releaseLine(name,xs))
+ $('search-results').innerHTML=summary+(xs.length?trendPanel(rows,true):note(record?.date&&['专辑','EP'].includes(record.type)?'发行后尚无计分记录。以下是关联单曲的单曲榜成绩。':'暂无专辑榜名次。独立单曲和单曲专辑不参榜，专辑或 EP 须先补齐发行日期。'))+
  subhead(xs.length?'计分曲目':'关联单曲')+table(xs.length?['单曲','艺人','累计贡献','计分周数','最高位']:['单曲','艺人','单曲积分','周数','最高位'],titles.map(s=>`<tr><td>${media(s)}</td><td>${artistLinks(s.artist)}</td><td>${fmt(s.points)}</td><td>${s.weeks}</td><td>#${s.peak}</td></tr>`).join(''))+(xs.length?historyTable():'')
+
  if(xs.length)enablePlot()
 }
 
@@ -969,7 +1028,7 @@ function lookup(q){
   for(const a of s.artist.split(/\s*&\s*/))if(clean(a).includes(text))artists.set(a,s)
   if(clean(s.title+' '+s.artist).includes(text))matches.push(['song',[s.title,s.artist],s.title,s.artist,songCover(s)])
  }
- const list=[...albums].map(([n,s])=>['album',n,n,weeks().series.has(n)?'专辑':'发行',has(lib.art,n)?n:songCover(s)])
+ const list=[...albums].map(([n,s])=>['album',n,n,weeks().series.has(n)?'专辑':'发行',albumArt(n)||songCover(s)])
  const people=[...artists].map(([a,s])=>['artist',a,a,'艺人',songCover(s)])
  const score=t=>clean(t[2])===text?0:clean(t[2]).startsWith(text)?1:2
  return [...matches,...list,...people].sort((a,b)=>score(a)-score(b))
@@ -1063,6 +1122,8 @@ async function copyCalcTable(){
  }
 }
 function init(){
+
+
  setupMotion()
  $('reentry-block').open=innerWidth>940
  document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
@@ -1084,7 +1145,7 @@ function showNotices(){
  $('releaseList').innerHTML=table(['单曲','艺人','所属发行'],list.map(s=>`<tr><td>${media(s)}</td><td>${artistLinks(s.artist)}</td><td>${albumLink(release(s))}</td></tr>`).join(''))
 }
 function downloadList(){
- const file=new Blob([JSON.stringify({charts:db.charts,albums:db.albums,settings:{size:db.settings.size}})],{type:'application/json'})
+ const file=new Blob([JSON.stringify({charts:db.charts,albums:db.albums,releases:db.releases,settings:{size:db.settings.size}})],{type:'application/json'})
  const a=document.createElement('a');a.download='DeiBoard-'+dates().at(-1)+'.json';a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 async function copyPreview(){
@@ -1134,7 +1195,7 @@ function safeRead(d){
   }))
  }
  for(const [k,n] of Object.entries(d.albums))if(typeof n==='string')releases[k]=n
- return Object.freeze({charts:Object.freeze(cleanCharts),albums:Object.freeze(releases),settings:Object.freeze({size:parseInt(d.settings?.size)||50})})
+ return Object.freeze({charts:Object.freeze(cleanCharts),releases:Object.freeze(readReleases(d.releases)),albums:Object.freeze(releases),settings:Object.freeze({size:parseInt(d.settings?.size)||50})})
 }
 async function startPublic(){
  try{
