@@ -290,7 +290,24 @@ document.body.removeChild(td);
 function calculateYearEnd() {
 var fs = document.getElementById('calc-filter-date').value.trim();
 var sm = document.getElementById('calc-sort-method').value;
-calcPeriod=fs;calcSort=sm;calcDirty=false;var ss = {}; var dates = Object.keys(db.charts);
+calcPeriod=fs;calcSort=sm;calcDirty=false;var sv=scoreSingles(fs,sm);
+var am = {}; for (var i = 0; i < sv.length; i++) {
+var so = sv[i]; var an = so.album || 'Single';
+if (!am[an]) am[an] = {name: an, points: 0, songs: [], artists: []};
+am[an].points += so.points; am[an].songs.push(so);
+if (am[an].artists.indexOf(so.artist) < 0) am[an].artists.push(so.artist); }
+var al = []; var akeys = Object.keys(am); for (var i = 0; i < akeys.length; i++) al.push(am[akeys[i]]);
+al.sort(function(a, b) { return b.points - a.points; });
+var arm = {}; for (var i = 0; i < sv.length; i++) {
+var so = sv[i]; var ma = so.artist.split(/\s*&\s*/)[0].trim();
+if (!arm[ma]) arm[ma] = {name: ma, points: 0, songs: []};
+arm[ma].points += so.points; arm[ma].songs.push(so); }
+var arl = []; var rkeys = Object.keys(arm); for (var i = 0; i < rkeys.length; i++) arl.push(arm[rkeys[i]]);
+arl.sort(function(a, b) { return b.points - a.points; });
+calcResults = {songs: sv, albums: al, artists: arl};
+document.getElementById('calc-result-area').style.display = 'block'; renderCalcView(); }
+function scoreSingles(fs,sm){
+var ss = {}; var dates = Object.keys(db.charts);
 for (var di = 0; di < dates.length; di++) {
 var d = dates[di]; if (fs && !d.startsWith(fs)) continue;
 for (var si = 0; si < db.charts[d].length; si++) {
@@ -310,21 +327,8 @@ if (sm === 'top3' && a.weeksTop3 !== b.weeksTop3) return b.weeksTop3 - a.weeksTo
 if (sm === 'top5' && a.weeksTop5 !== b.weeksTop5) return b.weeksTop5 - a.weeksTop5;
 if (sm === 'top10' && a.weeksTop10 !== b.weeksTop10) return b.weeksTop10 - a.weeksTop10;
 if (b.points !== a.points) return b.points - a.points; if (a.peak !== b.peak) return a.peak - b.peak; return b.weeks - a.weeks; });
-var am = {}; for (var i = 0; i < sv.length; i++) {
-var so = sv[i]; var an = so.album || 'Single';
-if (!am[an]) am[an] = {name: an, points: 0, songs: [], artists: []};
-am[an].points += so.points; am[an].songs.push(so);
-if (am[an].artists.indexOf(so.artist) < 0) am[an].artists.push(so.artist); }
-var al = []; var akeys = Object.keys(am); for (var i = 0; i < akeys.length; i++) al.push(am[akeys[i]]);
-al.sort(function(a, b) { return b.points - a.points; });
-var arm = {}; for (var i = 0; i < sv.length; i++) {
-var so = sv[i]; var ma = so.artist.split(/\s*&\s*/)[0].trim();
-if (!arm[ma]) arm[ma] = {name: ma, points: 0, songs: []};
-arm[ma].points += so.points; arm[ma].songs.push(so); }
-var arl = []; var rkeys = Object.keys(arm); for (var i = 0; i < rkeys.length; i++) arl.push(arm[rkeys[i]]);
-arl.sort(function(a, b) { return b.points - a.points; });
-calcResults = {songs: sv, albums: al, artists: arl};
-document.getElementById('calc-result-area').style.display = 'block'; renderCalcView(); }
+return sv;
+}
 function renderSongTrend(title, artist) {
 var allDates = Object.keys(db.charts).sort(); var history = [];
 var minRank = 100, totalWeeks = 0, totalPoints = 0;
@@ -510,7 +514,7 @@ function releaseLine(name,xs){
  if(!r?.date)return ''
  const day=firstFridayAfter(r.date),first=xs[0]?.d
  const link=r.source?`<a href="${escHtml(r.source)}" target="_blank" rel="noopener noreferrer" title="发行资料来源">${escHtml(r.date)} ↗</a>`:escHtml(r.date)
- return `<div class="releaseLine"><span>发行日 ${link}</span>${single?'':`<span>最早计分 ${day}</span>${first?`<span>首次上榜 ${escHtml(first)} · #${xs[0].rank}</span>`:''}`}</div>`
+ return `<div class="releaseLine"><span>发行日 ${link}</span>${single?'':`<span>周榜最早计分 ${day}</span>${first?`<span>首次上榜 ${escHtml(first)} · #${xs[0].rank}</span>`:''}`}</div>`
 }
 
 
@@ -704,9 +708,9 @@ const note=t=>`<div class="rules">${escHtml(t)}</div>`
 function portrait(n,title,type,links,metrics,actions=''){
  return `<article class="portrait">${pic(n,title)}<div class="identity"><div class="eyebrow">${type}</div><h2>${escHtml(title)}</h2><div>${links}</div>${actions}</div><div class="metrics">${metrics.map(([a,v])=>`<div><small>${a}</small><b>${v}</b></div>`).join('')}</div></article>`
 }
-function trendMetrics(rows){
+function trendMetrics(rows,album=false){
  const hits=rows.filter(x=>x.r)
- return [['最高名次','#'+Math.min(...hits.map(x=>x.r))],['在榜周数',hits.length],['冠军周数',hits.filter(x=>x.r===1).length],['累计积分',fmt(hits.reduce((a,x)=>a+x.points,0))]]
+ return [['最高名次','#'+Math.min(...hits.map(x=>x.r))],['在榜周数',hits.length],['冠军周数',hits.filter(x=>x.r===1).length],[album?'周榜累计积分':'累计积分',fmt(hits.reduce((a,x)=>a+x.points,0))]]
 }
 
 
@@ -913,9 +917,9 @@ function renderAlbumPage(raw){
  const artist=xs[0]?.artist||titles[0]?.artist||''
  const record=recordOf(name)
  const type=xs.length?((record?.type||lib.types[name])==='EP'?'EP':'ALBUM'):escHtml(record?.type||lib.types[name]||'发行档案')
- const summary=portrait(albumArt(name)||(titles[0]?songCover(titles[0]):''),name,type,artistLinks(artist)+'　/　'+titles.length+' 首上榜单曲',xs.length?trendMetrics(rows):[],releaseLine(name,xs))
- $('search-results').innerHTML=summary+(xs.length?trendPanel(rows,true):note(record?.date&&['专辑','EP'].includes(record.type)?'发行后尚无计分记录。以下是关联单曲的单曲榜成绩。':'暂无专辑榜名次。独立单曲和单曲专辑不参榜，专辑或 EP 须先补齐发行日期。'))+
- subhead(xs.length?'计分曲目':'关联单曲')+table(xs.length?['单曲','艺人','累计贡献','计分周数','最高位']:['单曲','艺人','单曲积分','周数','最高位'],titles.map(s=>`<tr><td>${media(s)}</td><td>${artistLinks(s.artist)}</td><td>${fmt(s.points)}</td><td>${s.weeks}</td><td>#${s.peak}</td></tr>`).join(''))+(xs.length?historyTable():'')
+ const summary=portrait(albumArt(name)||(titles[0]?songCover(titles[0]):''),name,type,artistLinks(artist)+'　/　'+titles.length+' 首上榜单曲',xs.length?trendMetrics(rows,true):[],releaseLine(name,xs))
+ $('search-results').innerHTML=summary+albumYearDetails(name)+(xs.length?trendPanel(rows,true):note(record?.date&&['专辑','EP'].includes(record.type)?'发行后尚无专辑周榜记录。以下是关联单曲的单曲榜成绩。':'暂无专辑榜名次。独立单曲和单曲专辑不参榜，专辑或 EP 须先补齐发行日期。'))+
+ subhead(xs.length?'专辑周榜计分曲目':'关联单曲')+table(xs.length?['单曲','艺人','累计贡献','计分周数','最高位']:['单曲','艺人','单曲积分','周数','最高位'],titles.map(s=>`<tr><td>${media(s)}</td><td>${artistLinks(s.artist)}</td><td>${fmt(s.points)}</td><td>${s.weeks}</td><td>#${s.peak}</td></tr>`).join(''))+(xs.length?historyTable():'')
 
  if(xs.length)enablePlot()
 }
@@ -926,7 +930,7 @@ function artistBlock(kind,entries){
  const content=entries.map((z,i)=>{
   const link=isSong?media(z):albumLink(z.name,true)
   const credit=isSong?(z.artist===detail?.key&&release(z)?albumLink(release(z)):artistLinks(z.artist)+(release(z)?'<span class="creditSplit"> / </span>'+albumLink(release(z)):'')):'最高 #'+z.peak+'　·　'+z.weeks+' 周'
-  const trail=isSong?'最高 #'+z.peak+'　·　'+z.weeks+' 周':'专辑总分'
+  const trail=isSong?'最高 #'+z.peak+'　·　'+z.weeks+' 周':'周榜累计积分'
   return `<li class="artistRow"><b class="artistRank">${i+1}</b><div class="artistWork">${link}<div class="artistCredit">${credit}</div></div><div class="artistScore"><b>${fmt(z.points)}</b><small>${trail}</small></div></li>`
  }).join('')
  return `<section class="artistBlock" data-kind="${kind}"><div class="artistTop"><h3 id="${listId}-title">${icon(isSong?'music':'disc')}${title}<span>${total}</span></h3><button class="listToggle" aria-expanded="false" aria-controls="${listId}" hidden><span>展开全部</span>${icon('right')}</button></div>${total?`<ol id="${listId}" class="artistList" aria-labelledby="${listId}-title">${content}</ol>`:'<p class="artistEmpty">暂无上榜记录</p>'}</section>`
@@ -1064,21 +1068,82 @@ $('search-suggestions').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp')
 
 
 let calcPeriod='',calcSort='points',copyRows=[]
-function aggregateAlbums(fs,sort='points'){
- const groups=[]
- for(const [name,all] of weeks().series){
-  const xs=all.filter(x=>x.d.startsWith(fs))
-  if(!xs.length)continue
-  const points=xs.reduce((a,x)=>a+x.points,0),peak=Math.min(...xs.map(x=>x.rank)),songs=new Set(xs.flatMap(x=>x.tracks.map(keyOf))).size
-  const by=k=>xs.filter(x=>x.rank<=k).length
-  groups.push({name,artist:all[0].artist,points,peak,songs,weeks:xs.length,top1:by(1),top2:by(2)-by(1),top3:by(3),top5:by(5),top10:by(10)})
+
+// Both the live calculator and the frozen archive use full single scores.
+// Weekly album ranks are display metadata only, including in a points tie.
+function sumAlbumTracks(singles){
+ const groups=new Map()
+ for(const song of singles){
+  if(!song.disc)continue
+  if(!groups.has(song.disc))groups.set(song.disc,{name:song.disc,points:0,tracks:[]})
+  const group=groups.get(song.disc)
+  group.points+=song.points
+  group.tracks.push(song)
  }
- return groups.sort((a,b)=>b[sort]-a[sort]||b.points-a.points||a.peak-b.peak||b.weeks-a.weeks)
+ const rows=[...groups.values()]
+ for(const group of rows)group.tracks.sort((a,b)=>b.points-a.points)
+ return rows.sort((a,b)=>b.points-a.points||b.tracks[0].points-a.tracks[0].points||(a.name<b.name?-1:a.name>b.name?1:0))
 }
+
+
+// Apply the archive's existing release-year requirement, never a weekly cutoff.
+const albumScoreCache=new Map()
+let albumScoreRevision=-1
+function annualAlbumScores(period){
+ const fs=String(period||'')
+ if(albumScoreRevision!==mutation){albumScoreCache.clear();albumScoreRevision=mutation}
+ if(albumScoreCache.has(fs))return albumScoreCache.get(fs)
+ const singles=[]
+ if(fs.length>=4){
+  const year=+fs.slice(0,4)
+  for(const song of scoreSingles(fs,'points')){
+   const album=albumDetails(release(song,year))
+   if(album&&+album.start.slice(0,4)<=year)singles.push({...song,disc:album.name})
+  }
+ }else{
+  // For all-time or partial-year prefixes count each qualifying year once.
+  const all=new Map()
+  const years=new Set(dates().filter(d=>d.startsWith(fs)).map(d=>d.slice(0,4)))
+  for(const year of years)for(const row of annualAlbumScores(year))for(const s of row.tracks){
+   const k=JSON.stringify([row.name,keyOf(s)]),old=all.get(k)
+   if(old)old.points+=s.points
+   else all.set(k,{...s})
+  }
+  singles.push(...all.values())
+ }
+ const rows=sumAlbumTracks(singles)
+ albumScoreCache.set(fs,rows)
+ return rows
+}
+function aggregateAlbums(fs,sort='points'){
+ const ranked=annualAlbumScores(fs)
+ const history=weeks().series
+ const groups=ranked.map(({name,tracks,points},index)=>{
+  const xs=(history.get(name)||[]).filter(x=>x.d.startsWith(fs))
+  const peak=xs.length?Math.min(...xs.map(x=>x.rank)):null
+  const by=k=>xs.filter(x=>x.rank<=k).length
+  const artist=owners[name]||xs[0]?.artist||recordOf(name)?.artist||tracks[0].artist.split(' & ')[0].trim()
+  return {name,artist,points,peak,songs:tracks.length,weeks:xs.length,top1:by(1),top2:by(2)-by(1),top3:by(3),top5:by(5),top10:by(10),annualRank:index+1}
+ })
+ // Optional user-selected weekly statistics change the view, never the annual score.
+ return sort==='points'?groups:groups.sort((a,b)=>b[sort]-a[sort]||a.annualRank-b.annualRank)
+}
+function albumYearDetails(name){
+ const years=[...new Set(dates().map(d=>d.slice(0,4)))].reverse(),panels=[]
+ for(const year of years){
+  const a=annualAlbumScores(year).find(x=>x.name===name)
+  if(!a)continue
+  const tracks=a.tracks.map(s=>`<li>${media({...s,album:''},+year,true)}<b>${fmt(s.points)}</b></li>`).join('')
+  panels.push(`<details class="albumYear"><summary><span>${year} 年榜积分</span><small>${a.tracks.length} 首单曲</small><strong>${fmt(a.points)}</strong>${icon('right')}</summary><div>收录单曲的全年积分合计，包含当年发行前的成绩。</div><ul>${tracks}</ul></details>`)
+ }
+ return panels.length?'<section class="albumYears" aria-label="专辑年榜积分">'+panels.join('')+'</section>':''
+}
+
+
 function renderCalcView(){
  const mode=calcViewMode,q=clean($('calcFilter').value),a=mode==='weekly',s=mode==='songs',art=mode==='artists'
  const y=parseInt(calcPeriod.slice(0,4))||9999,rows=a?aggregateAlbums(calcPeriod,calcSort):calcResults[mode]
- const heads=s||a?['排名',s?'单曲':'专辑','艺人',s?'所属发行':'计分曲目','积分','最高','周数','冠军','亚军','前 3','前 5','前 10']:['排名',art?'艺人':'原始归属',art?'代表单曲 · 前 5':'收录单曲 · 前 10','积分','单曲数']
+ const heads=s||a?['排名',s?'单曲':'专辑','艺人',s?'所属发行':'计分曲目',a?'单曲总分':'积分','最高','周数','冠军','亚军','前 3','前 5','前 10']:['排名',art?'艺人':'原始归属',art?'代表单曲 · 前 5':'收录单曲 · 前 10','积分','单曲数']
  const cols=['points','peak','weeks','top1','top2','top3','top5','top10']
  const sel=s||a?cols.indexOf(calcSort)+4:3
  const heading=heads.map((h,i)=>`<th class="${i===sel?'selected':''}">${h}${i===sel?' ↓':''}</th>`).join('')
@@ -1089,7 +1154,7 @@ function renderCalcView(){
   if(q&&!clean([x.title,n,x.artist,x.artists?.join(' '),Array.isArray(x.songs)?x.songs.map(v=>v.title).join(' '):''].join(' ')).includes(q))return
   let cells,values
   if(s||a){
-   const stat=s?[x.points,x.peak,x.weeks,x.weeksAt1,x.weeksAt2,x.weeksTop3,x.weeksTop5,x.weeksTop10]:cols.map(f=>x[f])
+   const stat=s?[x.points,x.peak,x.weeks,x.weeksAt1,x.weeksAt2,x.weeksTop3,x.weeksTop5,x.weeksTop10]:cols.map(f=>x[f]??'—')
    values=[j+1,s?x.title:x.name,x.artist,s?n:x.songs,...stat]
    cells=[rank(j+1),s?media({...x,album:''},y):albumLink(n,true),artistLinks(x.artist),s?albumLink(n):x.songs,...stat.map((v,i)=>i?v:fmt(v))]
   }else{
@@ -1107,7 +1172,7 @@ function renderCalcView(){
  target.innerHTML=list.join('')||emptyRow(heads.length)
  if(target.dataset.view&&target.dataset.view!==key)glide($('calc-result-table'),0,5,210)
  target.dataset.view=key
- $('calcContext').textContent=(calcPeriod||'全部日期')+'　/　'+dates().filter(d=>d.startsWith(calcPeriod)).length+' 期　·　'+(q?list.length+' / ':'')+rows.length+(s?' 首单曲':a?' 张专辑，按周榜合并版本并累计积分':art?' 位首位署名艺人，按总分排序':' 个原始发行标签，按总分排序，含单曲')
+ $('calcContext').textContent=(calcPeriod||'全部日期')+'　/　'+dates().filter(d=>d.startsWith(calcPeriod)).length+' 期　·　'+(q?list.length+' / ':'')+rows.length+(s?' 首单曲':a?' 张专辑。积分为全部收录单曲的合计，含当年先行曲。最高位、周数等为专辑周榜统计。':art?' 位首位署名艺人，按总分排序':' 个原始发行标签，按总分排序，含单曲')
  document.querySelectorAll('[data-calc]').forEach(b=>b.classList.toggle('active',b.dataset.calc===mode))
  const years=[...new Set(dates().map(d=>d.slice(0,4)))].reverse()
  $('presets').innerHTML=['',...years].map(yr=>`<button class="${yr===calcPeriod?'active':''}" data-yr="${yr}">${yr||'全部'}</button>`).join('')

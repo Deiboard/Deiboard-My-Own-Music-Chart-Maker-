@@ -452,6 +452,29 @@ html[data-motion=off] .playTrace{display:none}
 
 
 
+.albumYears{border:1px solid var(--line,#e3e8f2);border-radius:16px;background:white;overflow:hidden;margin:12px 0}
+.albumYear+.albumYear{border-top:1px solid #edf0f7}
+.albumYear summary{display:flex;align-items:center;gap:14px;padding:13px 20px;cursor:pointer;font-weight:650;list-style:none;font-size:14px;font-variant-numeric:tabular-nums}
+.albumYear summary::-webkit-details-marker{display:none}
+.albumYear summary:hover,.albumYear[open] summary{background:#f5f7ff}
+.albumYear summary strong{color:var(--blue);margin-left:auto;font-size:17px}
+.albumYear small,.albumYear>div{color:var(--muted);font-weight:450;font-size:12px}
+.albumYear summary svg{width:15px;height:15px;color:var(--muted)}
+.albumYear[open] summary svg{transform:rotate(90deg)}
+.albumYear>div{padding:12px 20px 3px;line-height:1.6}
+.albumYear ul{margin:0;padding:4px 20px 15px;list-style:none;display:grid;gap:0 32px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.albumYear li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;min-width:0;border-bottom:1px solid #f0f2f8;font-size:13px}
+.albumYear li .media{min-width:0;overflow-wrap:anywhere;text-align:left}
+.albumYear li b{font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:600px){
+ .albumYear summary{padding:12px;gap:7px;font-size:13px}
+ .albumYear summary strong{font-size:15px}
+ .albumYear small{font-size:11px}
+ .albumYear>div,.albumYear ul{padding-left:12px;padding-right:12px}
+}
+
+
+
 .mobileTop,#waitScreen{display:none}
 .booting #rail,.booting main{display:none!important}
 .booting #waitScreen{display:grid;gap:14px;place-content:center;justify-items:center;min-height:84svh;color:var(--muted)}
