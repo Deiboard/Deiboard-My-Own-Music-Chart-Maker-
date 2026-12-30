@@ -92083,51 +92083,51 @@
     "2027-01-01": [
       {
         "rank": 1,
+        "title": "Love Options",
+        "artist": "BESTie",
+        "weeks": 1,
+        "peak": 1,
+        "status": "New"
+      },
+      {
+        "rank": 2,
         "title": "You're Under Arrst",
         "artist": "ILLIT",
         "weeks": 10,
         "peak": 1,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 2,
+        "rank": 3,
         "title": "Stop The Wedding!",
         "artist": "Ashe",
         "weeks": 9,
         "peak": 2,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 3,
+        "rank": 4,
         "title": "Ain't In LA",
         "artist": "ADÉLA",
         "weeks": 21,
         "peak": 1,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 4,
+        "rank": 5,
         "title": "満ちてゆく",
         "artist": "藤井風",
         "weeks": 5,
         "peak": 3,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 5,
+        "rank": 6,
         "title": "Lasso The Moon",
         "artist": "Ashe",
         "weeks": 9,
         "peak": 5,
-        "status": "↔️"
-      },
-      {
-        "rank": 6,
-        "title": "KGB",
-        "artist": "ADÉLA",
-        "weeks": 17,
-        "peak": 1,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
         "rank": 7,
@@ -92147,83 +92147,83 @@
       },
       {
         "rank": 9,
+        "title": "KGB",
+        "artist": "ADÉLA",
+        "weeks": 17,
+        "peak": 1,
+        "status": "⬇️ 3"
+      },
+      {
+        "rank": 10,
         "title": "Take Me to Sunrise",
         "artist": "After",
         "weeks": 2,
         "peak": 9,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 10,
+        "rank": 11,
         "title": "Killing The Mood",
         "artist": "Holly Humberstone",
         "weeks": 2,
         "peak": 10,
-        "status": "↔️"
-      },
-      {
-        "rank": 11,
-        "title": "Patient Zero",
-        "artist": "Taylor Swift",
-        "weeks": 14,
-        "peak": 1,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
         "rank": 12,
-        "title": "Camera",
-        "artist": "Charli xcx ",
-        "weeks": 19,
-        "peak": 6,
-        "status": "↔️"
-      },
-      {
-        "rank": 13,
-        "title": "The Knife",
-        "artist": "Gracie Abrams",
-        "weeks": 16,
-        "peak": 9,
-        "status": "↔️"
-      },
-      {
-        "rank": 14,
-        "title": "Hong Kong",
-        "artist": "The Weeknd & 王菲",
-        "weeks": 7,
-        "peak": 13,
-        "status": "↔️"
-      },
-      {
-        "rank": 15,
         "title": "NEON",
         "artist": "A2O & A2O LITE",
         "weeks": 11,
         "peak": 10,
-        "status": "↔️"
+        "status": "⬆️ 3"
       },
       {
-        "rank": 16,
+        "rank": 13,
+        "title": "Patient Zero",
+        "artist": "Taylor Swift",
+        "weeks": 14,
+        "peak": 1,
+        "status": "⬇️ 2"
+      },
+      {
+        "rank": 14,
+        "title": "Camera",
+        "artist": "Charli xcx ",
+        "weeks": 19,
+        "peak": 6,
+        "status": "⬇️ 2"
+      },
+      {
+        "rank": 15,
         "title": "stupid song",
         "artist": "Olivia Rodrigo",
         "weeks": 29,
         "peak": 3,
-        "status": "↔️"
+        "status": "⬆️ 1"
+      },
+      {
+        "rank": 16,
+        "title": "The Knife",
+        "artist": "Gracie Abrams",
+        "weeks": 16,
+        "peak": 9,
+        "status": "⬇️ 3"
       },
       {
         "rank": 17,
+        "title": "Hong Kong",
+        "artist": "The Weeknd & 王菲",
+        "weeks": 7,
+        "peak": 13,
+        "status": "⬇️ 3"
+      },
+      {
+        "rank": 18,
         "title": "SUN KISS",
         "artist": "TUIDE",
         "weeks": 15,
         "peak": 6,
-        "status": "↔️"
-      },
-      {
-        "rank": 18,
-        "title": "Heavy Serenade",
-        "artist": "NMIXX",
-        "weeks": 34,
-        "peak": 1,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
         "rank": 19,
@@ -92235,11 +92235,11 @@
       },
       {
         "rank": 20,
-        "title": "the cure",
-        "artist": "Olivia Rodrigo",
-        "weeks": 32,
+        "title": "Heavy Serenade",
+        "artist": "NMIXX",
+        "weeks": 34,
         "peak": 1,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
         "rank": 21,
@@ -92251,43 +92251,43 @@
       },
       {
         "rank": 22,
+        "title": "the cure",
+        "artist": "Olivia Rodrigo",
+        "weeks": 32,
+        "peak": 1,
+        "status": "⬇️ 2"
+      },
+      {
+        "rank": 23,
+        "title": "UhUh",
+        "artist": "RESCENE",
+        "weeks": 7,
+        "peak": 23,
+        "status": "⬆️ 3"
+      },
+      {
+        "rank": 24,
         "title": "Ever2Late!",
         "artist": "KiiiKiii",
         "weeks": 12,
         "peak": 15,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
-        "rank": 23,
+        "rank": 25,
         "title": "like i do",
         "artist": "Ariana Grande",
         "weeks": 10,
         "peak": 16,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
-        "rank": 24,
-        "title": "Great Expectation",
-        "artist": "SIENNA SPIRO",
-        "weeks": 6,
-        "peak": 23,
-        "status": "↔️"
-      },
-      {
-        "rank": 25,
+        "rank": 26,
         "title": "Pop Off Pop Off",
         "artist": "KiiiKiii",
         "weeks": 21,
         "peak": 1,
-        "status": "↔️"
-      },
-      {
-        "rank": 26,
-        "title": "UhUh",
-        "artist": "RESCENE",
-        "weeks": 7,
-        "peak": 26,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
         "rank": 27,
@@ -92307,171 +92307,171 @@
       },
       {
         "rank": 29,
+        "title": "Great Expectation",
+        "artist": "SIENNA SPIRO",
+        "weeks": 6,
+        "peak": 23,
+        "status": "⬇️ 5"
+      },
+      {
+        "rank": 30,
         "title": "maggots for brains",
         "artist": "Olivia Rodrigo",
         "weeks": 26,
         "peak": 4,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 30,
+        "rank": 31,
+        "title": "Die On This Hill",
+        "artist": "SIENNA SPIRO",
+        "weeks": 3,
+        "peak": 31,
+        "status": "⬆️ 1"
+      },
+      {
+        "rank": 32,
         "title": "hate that i made you love me",
         "artist": "Ariana Grande",
         "weeks": 31,
         "peak": 1,
-        "status": "↔️"
-      },
-      {
-        "rank": 31,
-        "title": "Different Girl",
-        "artist": "NMIXX",
-        "weeks": 21,
-        "peak": 8,
-        "status": "↔️"
-      },
-      {
-        "rank": 32,
-        "title": "Die On This Hill",
-        "artist": "SIENNA SPIRO",
-        "weeks": 3,
-        "peak": 32,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
         "rank": 33,
+        "title": "KISS N TELL",
+        "artist": "aespa",
+        "weeks": 3,
+        "peak": 33,
+        "status": "⬆️ 3"
+      },
+      {
+        "rank": 34,
         "title": "bad thing (bunny hop)",
         "artist": "Ariana Grande",
         "weeks": 14,
         "peak": 10,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
-        "rank": 34,
+        "rank": 35,
+        "title": "Different Girl",
+        "artist": "NMIXX",
+        "weeks": 21,
+        "peak": 8,
+        "status": "⬇️ 4"
+      },
+      {
+        "rank": 36,
         "title": "Looks Can Kill",
         "artist": "IVE",
         "weeks": 11,
         "peak": 23,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
-        "rank": 35,
+        "rank": 37,
         "title": "LOVE ATTACK",
         "artist": "RESCENE",
         "weeks": 25,
         "peak": 4,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
-        "rank": 36,
-        "title": "KISS N TELL",
-        "artist": "aespa",
-        "weeks": 3,
-        "peak": 36,
-        "status": "↔️"
-      },
-      {
-        "rank": 37,
+        "rank": 38,
         "title": "BANG BANG",
         "artist": "IVE",
         "weeks": 47,
         "peak": 1,
-        "status": "↔️"
-      },
-      {
-        "rank": 38,
-        "title": "blue",
-        "artist": "girl in red",
-        "weeks": 10,
-        "peak": 31,
-        "status": "↔️"
+        "status": "⬇️ 1"
       },
       {
         "rank": 39,
-        "title": "Birthday Wish",
-        "artist": "NMIXX",
-        "weeks": 11,
-        "peak": 17,
-        "status": "↔️"
-      },
-      {
-        "rank": 40,
-        "title": "Hey Hi",
-        "artist": "KiiiKiii",
-        "weeks": 11,
-        "peak": 32,
-        "status": "↔️"
-      },
-      {
-        "rank": 41,
         "title": "The Fate of Ophelia",
         "artist": "Taylor Swift",
         "weeks": 65,
         "peak": 1,
-        "status": "↔️"
+        "status": "⬆️ 2"
+      },
+      {
+        "rank": 40,
+        "title": "blue",
+        "artist": "girl in red",
+        "weeks": 10,
+        "peak": 31,
+        "status": "⬇️ 2"
+      },
+      {
+        "rank": 41,
+        "title": "Birthday Wish",
+        "artist": "NMIXX",
+        "weeks": 11,
+        "peak": 17,
+        "status": "⬇️ 2"
       },
       {
         "rank": 42,
+        "title": "Hey Hi",
+        "artist": "KiiiKiii",
+        "weeks": 11,
+        "peak": 32,
+        "status": "⬇️ 2"
+      },
+      {
+        "rank": 43,
+        "title": "Too Cute To Be Lonely",
+        "artist": "Holly Humberstone",
+        "weeks": 2,
+        "peak": 43,
+        "status": "⬆️ 2"
+      },
+      {
+        "rank": 44,
         "title": "expectations",
         "artist": "Olivia Rodrigo & Chappell Roan",
         "weeks": 15,
         "peak": 5,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
-        "rank": 43,
-        "title": "Girl Like Me",
-        "artist": "PinkPantheress",
-        "weeks": 34,
-        "peak": 18,
-        "status": "↔️"
+        "rank": 45,
+        "title": "Fell Asleep in the Sun",
+        "artist": "After",
+        "weeks": 2,
+        "peak": 45,
+        "status": "⬆️ 2"
       },
       {
-        "rank": 44,
+        "rank": 46,
         "title": "Bloom",
         "artist": "RESCENE",
         "weeks": 42,
         "peak": 9,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
-        "rank": 45,
-        "title": "Too Cute To Be Lonely",
-        "artist": "Holly Humberstone",
-        "weeks": 2,
-        "peak": 45,
-        "status": "↔️"
+        "rank": 47,
+        "title": "TiNG TiNG",
+        "artist": "UNCHILD",
+        "weeks": 1,
+        "peak": 47,
+        "status": "New"
       },
       {
-        "rank": 46,
+        "rank": 48,
         "title": "Popstar",
         "artist": "Tinashe",
         "weeks": 8,
         "peak": 40,
-        "status": "↔️"
-      },
-      {
-        "rank": 47,
-        "title": "Fell Asleep in the Sun",
-        "artist": "After",
-        "weeks": 2,
-        "peak": 47,
-        "status": "↔️"
-      },
-      {
-        "rank": 48,
-        "title": "FIRESTARTER",
-        "artist": "KDA & League of Legends Music & i-dle & Mimi Webb",
-        "weeks": 10,
-        "peak": 29,
-        "status": "↔️"
+        "status": "⬇️ 2"
       },
       {
         "rank": 49,
-        "title": "oh yeah?",
-        "artist": "Steve Lacy",
-        "weeks": 15,
-        "peak": 35,
-        "status": "↔️"
+        "title": "brand new chanel$",
+        "artist": "Slayyyter",
+        "weeks": 1,
+        "peak": 49,
+        "status": "New"
       },
       {
         "rank": 50,
@@ -92522,7 +92522,7 @@
     "No More|f(x)": "Pink Tape",
     "Bad Boy|Red Velvet": "Perfect Velvet",
     "Power Up|Red Velvet": "Summer Magic",
-    "Happiness|Red Velvet": "The ReVe Festival: Day 1",
+    "Happiness|Red Velvet": "Happiness",
     "Red Flavor|Red Velvet": "The Red Summer",
     "Lucid Dream|aespa": "Savage",
     "Queendom|Red Velvet": "Queendom",
@@ -93340,7 +93340,7 @@
     "TIT FOR TAT|Tate McRae": "So Close to What",
     "Sugar on My Tongue|Tyler, The Creator": "DON'T TAP THE GLASS",
     "No Broke Boys|Disco Lines & Tinashe": "Quantum Baby",
-    "NOBODY'S GIRL|Tate McRae": "So Close to What",
+    "NOBODY'S GIRL|Tate McRae": "SO CLOSE TO WHAT",
     "NOT CUTE ANYMORE|ILLIT": "NOT CUTE ANYMORE",
     "XOXZ|IVE": "IVE SECRET",
     "Such A Funny Way|Sabrina Carpenter": "Man's Best Friend",
@@ -93557,15 +93557,53 @@
     "BLACKBIIRD|Beyoncé & Tanner Adell & Brittney Spencer & Tiera Kennedy & Reyna Roberts": "COWBOY CARTER",
     "JOLENE|Beyoncé": "COWBOY CARTER",
     "II MOST WANTED|Beyoncé & Miley Cyrus": "COWBOY CARTER",
-    "DAUGHTER|Beyoncé": "COWBOY CARTER"
+    "DAUGHTER|Beyoncé": "COWBOY CARTER",
+    "Love Options|BESTie": "Hot Baby",
+    "TiNG TiNG|UNCHILD": "TiNG TiNG - Single",
+    "brand new chanel$|Slayyyter": "WOR$T GIRL IN AMERICA"
   },
   "releases": {
     "Hong Kong (feat. 王菲季候風) - Single": {
-      "artist": "The Weeknd",
       "type": "单曲",
       "date": "2026-10-31",
       "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0b/b2/81/0bb281a4-14af-a403-4af4-c39aa3f0d872/ticket.kusbehtm.jpg/300x300bb.jpg",
-      "source": "https://music.apple.com/tw/album/hong-kong-feat-%E7%8E%8B%E8%8F%B2%E5%AD%A3%E5%80%99%E9%A2%A8-single/6829122413"
+      "source": "https://music.apple.com/tw/album/hong-kong-feat-%E7%8E%8B%E8%8F%B2%E5%AD%A3%E5%80%99%E9%A2%A8-single/6829122413",
+      "artist": "The Weeknd"
+    },
+    "SO CLOSE TO WHAT??? (deluxe)": {
+      "type": "专辑",
+      "date": "2025-02-21",
+      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e9/4d/17/e94d17d9-5745-b1cb-00a2-107b7091a0b7/196873763132.jpg/300x300bb.jpg",
+      "source": "https://music.apple.com/us/album/so-close-to-what/1779319620",
+      "artist": "Tate McRae"
+    },
+    "1989 (TV)": {
+      "type": "专辑",
+      "date": "2023-10-27",
+      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/11/a6/80/11a680e6-2e48-08fa-5e87-3f18e838d31f/23UM1IM11868.rgb.jpg/300x300bb.jpg",
+      "source": "https://music.apple.com/us/album/1989-taylors-version/1708308989",
+      "artist": "Taylor Swift"
+    },
+    "Happiness": {
+      "type": "单曲",
+      "date": "2019-06-19",
+      "art": "",
+      "source": "",
+      "artist": "Red Velvet"
+    },
+    "Hot Baby": {
+      "artist": "BESTie",
+      "type": "专辑",
+      "date": "2014-07-28",
+      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/4d/13/28/4d13284d-589d-1692-13c4-2c6a5aa59039/KM0002852-_-0728.jpg/300x300bb.jpg",
+      "source": "https://music.apple.com/us/album/hot-baby/903770025"
+    },
+    "TiNG TiNG - Single": {
+      "artist": "UNCHILD",
+      "type": "单曲",
+      "date": "2026-11-05",
+      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/5f/9a/fe5f9a07-e361-8e6d-b8a4-f06453e4693e/FrontCoverImage_1.jpg/300x300bb.jpg",
+      "source": "https://music.apple.com/us/album/ting-ting-single/6826963819"
     }
   }
 }
