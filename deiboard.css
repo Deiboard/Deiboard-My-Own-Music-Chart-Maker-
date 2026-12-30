@@ -684,3 +684,14 @@ html[data-motion=off] .playTrace{display:none}
  #editor .btn{padding:0 8px}
  #calc-result-table td:nth-child(2) .media{font-size:13px}
 }
+
+.dataStatus{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:0 5px 8px;font-weight:550;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dataStatus span{display:flex;gap:7px;align-items:center;line-height:1.35}
+.dataStatus span:before{content:'';width:7px;height:7px;border-radius:50%;background:#159575;flex-shrink:0}
+.dataStatus.backup span:before{background:#d98a33}
+#checkData{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--blue);font:inherit;font-weight:650;background:transparent;border:0;min-height:34px;padding:5px 7px;border-radius:9px;flex-shrink:0}
+#checkData:hover{background:#5060d80c}
+#checkData svg{width:15px;height:15px}
+.dataStatus.checking svg{animation:ring .95s linear infinite}
+@media(max-width:430px){.dataStatus{font-size:11px;padding:0 1px 4px;margin-top:-4px}.dataStatus span{gap:5px}#checkData{padding-inline:3px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){.dataStatus.checking svg{animation:none}}

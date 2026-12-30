@@ -1262,17 +1262,120 @@ function safeRead(d){
  for(const [k,n] of Object.entries(d.albums))if(typeof n==='string')releases[k]=n
  return Object.freeze({charts:Object.freeze(cleanCharts),releases:Object.freeze(readReleases(d.releases)),albums:Object.freeze(releases),settings:Object.freeze({size:parseInt(d.settings?.size)||50})})
 }
+
+// Public data only. Loading by immutable commit also catches edits to the same issue.
 async function startPublic(){
+ const repo='Deiboard/Deiboard-My-Own-Music-Chart-Maker-',file='deiboard_data.json'
+ const api='https://api.github.com/repos/'+repo+'/',raw='https://raw.githubusercontent.com/'+repo+'/'
+ let active=null,busy=false,lastCheck=0
+ const status=document.createElement('div')
+ status.className='dataStatus'
+ status.innerHTML='<span id="dataSource" role="status"></span><button type="button" id="checkData">'+icon('reset')+'检查更新</button>'
+ $('history-view').before(status)
+ const label=$('dataSource'),button=$('checkData')
+ const readable=time=>new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(time))
+ async function read(url,timeout,headers){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout)
+  try{
+   const r=await fetch(url,{cache:'no-store',signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',headers})
+   if(!r.ok)throw Error('Unavailable')
+   return await r.json()
+  }finally{clearTimeout(timer)}
+ }
+ async function recent(){
+  const tag=Date.now()
+  let ref='main',time=''
+  try{
+   const [commit]=await read(api+'commits?sha=main&path='+file+'&per_page=1&_='+tag,2400)
+   if(/^[a-f0-9]{40}$/.test(commit?.sha)&&Number.isFinite(Date.parse(commit.commit?.committer?.date))){
+    ref=commit.sha;time=commit.commit.committer.date
+    if(active?.ref===ref)return active
+    if(active?.time&&Date.parse(time)<Date.parse(active.time))return active
+   }
+  }catch{}
+  let charts
+  const data=async(url,options)=>safeRead(await read(url,6500,options))
+  const sources=[()=>data(raw+ref+'/'+file+(time?'':'?v='+tag)),()=>data(api+'contents/'+file+'?ref='+ref+'&_='+tag,{Accept:'application/vnd.github.raw+json'})]
+  // Start an independent route only if the first one stalls or fails.
+  let delay
+  const primary=sources[0]()
+  const alternate=new Promise((resolve,reject)=>{
+   let started=false
+   const run=()=>{if(started)return;started=true;sources[1]().then(resolve,reject)}
+   delay=setTimeout(run,1600);primary.catch(run)
+  })
+  try{charts=await Promise.any([primary,alternate])}finally{clearTimeout(delay)}
+  return {charts,ref,time}
+ }
+ async function published(){
+  const charts=safeRead(await read('./'+file+'?v='+Date.now(),8000))
+  return {charts,ref:'pages',time:''}
+ }
+ function describe(){
+  status.classList.toggle('backup',active.ref==='pages')
+  label.textContent=active.ref==='pages'?'网站备份 · 暂未连上仓库':active.time?'更新于 '+readable(active.time):'已从公开仓库载入'
+  label.title=active.time?'北京时间 · 数据版本 '+active.ref.slice(0,7):''
+ }
+ function inCharts(){return current==='history'||current==='albums'}
+ function replace(next){
+  const last=dates().at(-1),shown=$('history-select').value
+  const newest=Object.keys(next.charts.charts).sort().at(-1)
+  if(newest<last)throw Error('Stale snapshot')
+  active=next
+  weekCache=null;mutation++;calcDirty=true
+  if(!dirty)draftDate=''
+  const locked=/^#(?:history|albums)\//.test(location.hash)
+  cachedHistoryDate=shown===last&&!locked||!has(db.charts,shown)?newest:shown
+  if($('calc-filter-date').value===last.slice(0,4))$('calc-filter-date').value=newest.slice(0,4)
+  if(!$('editor-list').children.length||!dirty)$('editor-date').value=getNextFriday()
+  updateInfo();updateHistorySelect(false);updateBanner()
+ }
+ async function refresh(manual=false){
+  if(busy||!inCharts()||(!manual&&(document.hidden||Date.now()-lastCheck<45000)))return
+  busy=true;button.disabled=true;status.classList.add('checking')
+  try{
+   const next=await recent()
+   if(!inCharts())return
+   const changed=next!==active&&JSON.stringify(next.charts)!==JSON.stringify(active.charts)
+   if(changed)replace(next)
+   else if(next.time||!active.time)active=next
+   describe()
+   if(changed)toast('周榜已更新 · '+dates().at(-1))
+   else if(manual)toast('已核对最新榜单 · '+dates().at(-1))
+  }catch{
+   label.textContent='暂时无法核对 · 保留当前榜单'
+   status.classList.add('backup')
+   if(manual)toast('无法连接公开仓库，请稍后再试')
+  }finally{
+   busy=false;lastCheck=Date.now();button.disabled=false;status.classList.remove('checking')
+  }
+ }
  try{
-  const response=await fetch('./deiboard_data.json',{cache:'no-cache',credentials:'omit',referrerPolicy:'no-referrer'})
-  if(!response.ok)throw Error('Cannot load charts')
-  const charts=safeRead(await response.json())
-  Object.defineProperty(window,'db',{value:charts,writable:false,configurable:false})
+  const live=recent()
+  let late=false,delay
+  // A blocked external connection must never prevent the Pages copy from opening.
+  const backup=new Promise((resolve,reject)=>{
+   let started=false
+   const run=()=>{if(started)return;started=true;published().then(resolve,reject)}
+   delay=setTimeout(run,3200);live.catch(run)
+  })
+  try{active=await Promise.any([live,backup])}finally{clearTimeout(delay)}
+  late=active.ref==='pages'
+  Object.defineProperty(window,'db',{get:()=>active.charts,configurable:false})
   init()
   document.body.classList.remove('booting')
   $('waitScreen').remove()
-  showEntry()
+  showEntry();describe();lastCheck=Date.now()
+  if(late)live.then(next=>{
+   if(active.ref==='pages'&&!busy&&inCharts()){replace(next);describe()}
+  }).catch(()=>{})
+  button.onclick=()=>refresh(true)
   window.addEventListener('hashchange',showEntry)
+  window.addEventListener('pageshow',ev=>{if(ev.persisted)refresh()})
+  window.addEventListener('online',()=>refresh())
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+  document.addEventListener('click',ev=>{if(ev.target.closest('[data-nav="history"],[data-nav="albums"]'))refresh()})
+  setInterval(()=>{if(!document.hidden&&inCharts()&&Date.now()-lastCheck>170000)refresh()},30000)
  }catch(e){
   console.error('DeiBoard',e.message)
   if($('waitScreen'))$('waitScreen').innerHTML='<strong>暂时无法载入榜单</strong><p>请检查网络连接后重试。</p><button class="btn btn-blue" onclick="location.reload()">重新载入</button>'
